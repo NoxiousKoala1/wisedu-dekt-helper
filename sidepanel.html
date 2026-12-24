@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>金智二课学时申报助手</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">课</div>
+      <div>
+        <h1>金智二课学时申报助手</h1>
+        <p id="pageStatus" class="status-pill status-warn">检测页面中…</p>
+      </div>
+    </div>
+    <button id="btnRefreshPage" class="icon-btn" title="刷新页面连接与历史记录">↻</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="queue">申报队列 <span id="queueCount" class="badge">0</span></button>
+    <button class="tab" data-tab="import">添加/识别</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </nav>
+
+  <!-- 队列主面板 -->
+  <section id="tab-queue" class="panel active">
+    <div class="summary-bar">
+      <div>
+        <span class="muted">进度：</span>
+        <strong id="progressText">0 / 0</strong>
+      </div>
+      <div class="summary-actions">
+        <button id="btnBatchMatch" class="btn btn-sm btn-primary" title="批量选择照片文件夹，按文件名自动绑定到队列">匹配照片</button>
+        <input type="file" id="matchPhotosInput" accept="image/*" multiple hidden />
+        <button id="btnCheckDup" class="btn btn-sm">历史查重</button>
+        <button id="btnExportJson" class="btn btn-sm">导出</button>
+        <button id="btnClearQueue" class="btn btn-sm btn-danger-ghost">清空</button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <span class="muted">下拉选择方案：</span>
+      <div class="segmented" role="group" aria-label="下拉选择方案">
+        <button type="button" class="seg-btn active" data-mode="mouse">鼠标模拟（稳妥）</button>
+        <button type="button" class="seg-btn" data-mode="native">原生接口（快速）</button>
+      </div>
+    </div>
+
+    <div id="autoBanner" class="auto-banner hidden">
+      <div class="auto-banner-text">
+        <strong id="autoBannerTitle">全自动提交运行中…</strong>
+        <span id="autoBannerSub" class="muted"></span>
+      </div>
+      <button id="btnStopAuto" class="btn btn-sm btn-danger">停止</button>
+    </div>
+
+    <div class="auto-bar">
+      <button id="btnRunAutoQueue" class="btn btn-auto" style="flex:1;" title="从当前待填条开始，连续自动填表→上传→点击确认→进入下一条，无需手动确定">全自动连续提交剩余队列</button>
+    </div>
+
+    <div class="current-card" id="currentCard">
+      <div class="empty-state">
+        <p>队列为空</p>
+        <p class="muted">切换到「添加/识别」上传活动照片，或导入 JSON 清单</p>
+      </div>
+    </div>
+
+    <div class="queue-list" id="queueList"></div>
+  </section>
+
+  <!-- 添加与识别面板 -->
+  <section id="tab-import" class="panel">
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="photoInput" accept="image/*" multiple hidden />
+      <div class="dz-icon">📷</div>
+      <p><strong>点击或拖拽活动照片到这里</strong></p>
+      <p class="muted">自动读取 EXIF / 微信文件名日期、SHA-256 与相似图去重</p>
+      <button id="btnPickPhotos" class="btn btn-primary btn-sm" type="button">选择照片</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>批量处理选项</h3>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkSkipDup" checked />
+        <span>自动跳过重复/高度相似照片</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkSkipNoDate" checked />
+        <span>无可靠日期的照片标记为「待补日期」并默认跳过</span>
+      </label>
+      <div class="btn-row">
+        <button id="btnRunAiAll" class="btn btn-primary" disabled>AI 识别全部待识别照片</button>
+        <button id="btnImportJson" class="btn">导入清单 JSON</button>
+        <input type="file" id="jsonInput" accept=".json" hidden />
+      </div>
+      <p id="aiHint" class="muted tip">提示：未配置 AI Key 时可直接使用本地 EXIF 日期 + 规则匹配，并手动微调活动名称。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>手动新增一条</h3>
+      </div>
+      <button id="btnAddManual" class="btn btn-sm">+ 添加空白条目到队列</button>
+    </div>
+  </section>
+
+  <!-- 设置面板 -->
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <div class="card-head">
+        <h3>目标系统地址（首次使用必填）</h3>
+      </div>
+      <p class="muted tip">
+        填写你所在高校第二课堂申报页面的 URL 前缀（仅保存在本地浏览器，不上传给任何人）。
+      </p>
+      <label class="field">
+        <span>系统 URL 前缀</span>
+        <input type="url" id="targetUrlPrefix" placeholder="https://ehall.example.edu.cn/xsfw/sys/dektapp/" />
+      </label>
+      <div class="btn-row">
+        <button id="btnSaveTargetUrl" class="btn btn-primary">保存并授权</button>
+      </div>
+      <p id="targetSaveStatus" class="muted tip"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>可选：AI 视觉识别接口（OpenAI 兼容）</h3>
+      </div>
+      <p class="muted tip">
+        填写你自己的 API（仅保存在浏览器本地 <code>chrome.storage.local</code>，不会上传给作者）。
+        支持通义千问 Qwen-VL、智谱 GLM-4V、硅基流动、Gemini 兼容端点、本地 Ollama 等。
+      </p>
+      <label class="field">
+        <span>API Base URL</span>
+        <input type="url" id="aiBaseUrl" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" />
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <input type="password" id="aiApiKey" placeholder="sk-..." />
+      </label>
+      <label class="field">
+        <span>模型名称（需支持图片输入）</span>
+        <input type="text" id="aiModel" placeholder="qwen-vl-plus / glm-4v-flash / gemini-2.5-flash" />
+      </label>
+      <div class="btn-row">
+        <button id="btnSaveAi" class="btn btn-primary">保存配置并授权</button>
+        <button id="btnClearAi" class="btn">清除 Key</button>
+      </div>
+      <p id="aiSaveStatus" class="muted tip"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>使用与隐私说明</h3>
+      </div>
+      <ul class="bullet-list">
+        <li>扩展<strong>不会</strong>保存账号密码或 Cookie。</li>
+        <li>目标系统地址与可选 AI API Key 仅保存在本机浏览器的 <code>chrome.storage.local</code> 中。</li>
+        <li>默认模式下点击「填好此条并上传照片」<strong>绝不自动提交</strong>；如需一键完成单条或全队列，可自行点击对应自动按钮（提交前均会校验必填项与附件数量）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data/categories.js"></script>
+  <script src="lib/exif.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

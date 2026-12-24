@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "金智二课学时申报助手",
+  "version": "1.2.1",
+  "description": "面向金智教育（Wisedu）EMAP / e-Hall 第二课堂数智服务系统的通用浏览器侧边栏扩展：自定义目标系统地址后生效，支持 EXIF 日期提取、查重、照片自动匹配、可选 AI 视觉识别与鼠标/原生双模式自动填表。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开金智二课学时申报助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}
